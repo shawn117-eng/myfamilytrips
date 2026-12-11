@@ -1071,6 +1071,13 @@
         return matchCountry && matchKeyword;
       });
 
+      const sortOrder = document.getElementById('sort-order') ? document.getElementById('sort-order').value : 'default';
+      if (sortOrder === 'rating-desc') {
+        filtered.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      } else if (sortOrder === 'rating-asc') {
+        filtered.sort((a, b) => (Number(a.rating) || 0) - (Number(b.rating) || 0));
+      }
+
       if (filtered.length === 0) {
         grid.innerHTML = '';
         emptyState.style.display = 'block';
