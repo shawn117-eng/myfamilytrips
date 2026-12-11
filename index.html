@@ -625,7 +625,12 @@
     <div class="container filter-inner">
       <div id="country-tabs" class="country-tabs"></div>
       <div class="search-group">
-        <input type="text" id="search-input" class="input-ctrl" oninput="renderCards()" placeholder="搜尋飯店名、城市或..." />
+        <select id="sort-order" class="input-ctrl" onchange="renderCards()">
+          <option value="default">排序：預設順序</option>
+          <option value="rating-desc">⭐ 評價：最高到最低 (5★→1★)</option>
+          <option value="rating-asc">⭐ 評價：最低到最高 (1★→5★)</option>
+        </select>
+        <input type="text" id="search-input" class="input-ctrl" placeholder="搜尋飯店名、城市或..." oninput="renderCards()" />
       </div>
     </div>
   </div>
