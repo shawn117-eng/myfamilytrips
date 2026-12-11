@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一對傻夫妻的旅遊紀錄｜雲端同步住宿手札</title>
+  <style>
+    :root {
+      --bg-main: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F3ECE1;
+      --primary: #5C4938;
+      --primary-light: #8C7055;
+      --accent: #E07A5F;
+      --accent-hover: #C9654B;
+      --text-main: #3D352E;
+      --text-muted: #7D7063;
+      --border: #E5DCD0;
+      --green-bg: #E6F4EA;
+      --green-text: #1E7E34;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #5C4938 0%, #735B46 50%, #8C7055 100%);
+      color: #FAF7F2;
+      padding: 2.2rem 1rem;
+      box-shadow: 0 4px 12px rgba(92, 73, 56, 0.15);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      color: #EAE0D5;
+      font-size: 0.95rem;
+      margin-top: 0.35rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(224, 122, 95, 0.35);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-glass {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+    }
+
+    .btn-glass:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-unlocked {
+      background-color: #2E7D32;
+      color: #FFFFFF;
+    }
+
+    .status-banner {
+      background-color: #FFF8E7;
+      border-bottom: 1px solid #F0DFB4;
+      color: #6B5327;
+      font-size: 0.85rem;
+      padding: 0.6rem 1rem;
+      text-align: center;
+      display: none;
+    }
+
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(250, 247, 242, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 0;
+    }
+
+    .filter-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .country-tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background-color: #FFFFFF;
+      color: var(--primary);
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { background-color: var(--bg-soft); }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .search-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .input-ctrl {
+      padding: 0.45rem 0.8rem;
+      border: 1px solid #D5C9B8;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background-color: #FFFFFF;
+      color: var(--text-main);
+    }
+
+    .input-ctrl:focus { outline: none; border-color: var(--primary-light); }
+
+    main {
+      flex: 1;
+      padding: 1.8rem 0 3rem;
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: var(--primary);
+      display: none;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid var(--bg-soft);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 0.8rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(61, 53, 46, 0.05);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(61, 53, 46, 0.1);
+    }
+
+    .card-cover {
+      position: relative;
+      height: 205px;
+      background-color: var(--bg-soft);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .card-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .card-cover:hover img { transform: scale(1.04); }
+
+    .cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #EFE8DD 0%, #E2D5C3 100%);
+      color: var(--primary);
+      font-size: 0.9rem;
+      gap: 0.3rem;
+    }
+
+    .cover-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background-color: rgba(255, 255, 255, 0.94);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .photo-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background-color: rgba(0, 0, 0, 0.68);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 1.2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .card-title:hover { color: var(--accent); }
+
+    .stars {
+      color: #E59819;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .meta-line {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .info-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+      background-color: var(--bg-main);
+      padding: 0.7rem;
+      border-radius: 10px;
+      border: 1px solid #EFE8DD;
+    }
+
+    .info-label { font-size: 0.72rem; color: var(--text-muted); }
+    .info-val { font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-top: 0.1rem; }
+
+    .parking-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      margin-top: 0.15rem;
+      font-weight: 600;
+    }
+
+    .parking-free { background-color: var(--green-bg); color: var(--green-text); }
+    .parking-paid { background-color: #FFF3CD; color: #856404; }
+
+    .card-notes {
+      font-size: 0.86rem;
+      color: #5A5046;
+      margin-top: 0.85rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .card-footer {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #F0E9DF;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .link-detail {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .link-detail:hover { text-decoration: underline; }
+
+    .action-links { display: flex; gap: 0.5rem; }
+
+    .btn-sm {
+      background: var(--bg-soft);
+      border: none;
+      color: var(--primary);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover { background: #E2D5C3; }
+    .btn-del { color: #C0392B; }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background-color: #FFFFFF;
+      border-radius: 18px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+    }
+
+    .modal-sm { max-width: 440px; }
+
+    .modal-header {
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: #FFFFFF;
+      z-index: 10;
+    }
+
+    .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      color: #888;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body { padding: 1.5rem; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid #D5C9B8;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .parking-box {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .photo-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .preview-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+
+    .remove-photo-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(192, 57, 43, 0.9);
+      color: #FFF;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .cover-label {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(0,0,0,0.65);
+      color: #FFF;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .detail-gallery {
+      position: relative;
+      height: 340px;
+      background-color: #1F1C19;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-gallery img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.55);
+      color: #FFF;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .nav-prev { left: 12px; }
+    .nav-next { right: 12px; }
+
+    .detail-content { padding: 1.5rem; }
+
+    .detail-section {
+      background: var(--bg-main);
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+
+    .map-btn {
+      display: inline-block;
+      margin-top: 0.6rem;
+      background-color: var(--primary);
+      color: #FFF;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="status-banner" class="status-banner"></div>
+
+  <header>
+    <div class="container header-inner">
+      <div>
+        <div class="badge">
+          <span>☁️ 雲端同步版</span>
+          <span>•</span>
+          <span id="total-count-badge">已收藏 0 間住宿</span>
+        </div>
+        <h1>一對傻夫妻的旅遊紀錄</h1>
+        <p class="subtitle">把日常調成靜音，將身心交給遠方的山海、溫泉與每一間溫暖的旅宿。</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-add-hotel" class="btn btn-primary" style="display:none;" onclick="openFormModal()">＋ 新增住宿紀錄</button>
+        <button id="btn-auth-toggle" class="btn btn-glass" onclick="handleAuthClick()">🔒 夫妻解鎖編輯</button>
+        <button class="btn btn-glass" onclick="openConfigModal()" title="設定 Google 雲端網址">⚙️ 雲端設定</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <div class="container filter-inner">
+      <div id="country-tabs" class="country-tabs"></div>
+      <div class="search-group">
+        <input type="text" id="search-input" class="input-ctrl" oninput="renderCards()" placeholder="搜尋飯店名、城市或停車..." />
+        <select id="filter-parking" class="input-ctrl" onchange="renderCards()">
+          <option value="all">所有停車條件</option>
+          <option value="free">免費停車</option>
+          <option value="ev">含充電樁</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="loading-box" class="loading-box">
+      <div class="spinner"></div>
+      <p id="loading-text">正在從 Google 雲端讀取夫妻住宿紀錄...</p>
+    </div>
+
+    <div id="cards-grid" class="cards-grid"></div>
+
+    <div id="empty-state" class="empty-state">
+      <div style="font-size: 3rem; margin-bottom: 0.5rem;">🧳</div>
+      <h3>目前還沒有符合條件的住宿紀錄喔！</h3>
+      <p style="color: var(--text-muted); margin: 0.4rem 0 1rem;">解鎖夫妻編輯模式後，即可新增並同步至雲端。</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>一對傻夫妻的旅遊紀錄 • 親友純瀏覽模式，僅授權管理員可新增與編輯資料</p>
+  </footer>
+
+  <!-- Modal 1: Unlock Password -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">🔐 夫妻專屬編輯解鎖</h2>
+        <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem;">
+          請輸入你們設定在 Google Apps Script 中的專屬密碼，驗證通過後即可新增、編輯或刪除住宿紀錄。
+        </p>
+        <form onsubmit="verifyPassword(event)">
+          <div class="form-group">
+            <label class="form-label">管理密碼</label>
+            <input type="password" id="admin-password-input" class="form-input" required placeholder="請輸入夫妻密碼" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+            <button type="button" class="btn btn-sm" style="padding:0.55rem 1rem;" onclick="closeAuthModal()">取消</button>
+            <button type="submit" id="btn-verify-submit" class="btn btn-primary">驗證解鎖</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Cloud Config -->
+  <div id="config-modal" class="modal-backdrop">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ Google 雲端試算表連線設定</h2>
+        <button class="close-btn" onclick="closeConfigModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.8rem;">
+          請貼上您部署 Google Apps Script 後取得的「網頁應用程式網址（Web App URL）」。若直接寫入程式碼的 <code>DEFAULT_GAS_URL</code> 中，親友打開網址就會自動連線！
+        </p>
+        <div class="form-group">
+          <label class="form-label">Web App URL（結尾為 /exec）</label>
+          <input type="url" id="gas-url-input" class="form-input" placeholder="https://script.google.com/macros/s/...../exec" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+          <button type="button" class="btn btn-sm" onclick="resetGasUrl()">清除暫存網址</button>
+          <button type="button" class="btn btn-primary" onclick="saveGasUrl()">儲存並重新載入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add / Edit Form -->
+  <div id="form-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="form-modal-title" class="modal-title">新增住宿紀錄</h2>
+        <button class="close-btn" onclick="closeFormModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="hotel-form" onsubmit="saveHotel(event)">
+          <input type="hidden" id="hotel-id" />
+
+          <div class="form-grid">
+            <div>
+              <label class="form-label">國家大分類 *</label>
+              <select id="hotel-country" class="form-input" onchange="toggleCustomCountry()" required>
+                <option value="日本">🇯🇵 日本</option>
+                <option value="台灣">🇹🇼 台灣</option>
+                <option value="韓國">🇰🇷 韓國</option>
+                <option value="泰國">🇹🇭 泰國</option>
+                <option value="其他">🌍 其他國家（自訂）</option>
+              </select>
+              <input type="text" id="custom-country-input" class="form-input" style="display:none; margin-top:0.5rem;" placeholder="請輸入國家名稱（例如：法國）" />
+            </div>
+            <div>
+              <label class="form-label">城市 / 地區 *</label>
+              <input type="text" id="hotel-region" class="form-input" required placeholder="例如：宮城仙台、福島會津、台南中西區" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="form-label">飯店 / 民宿名稱 *</label>
+              <input type="text" id="hotel-name" class="form-input" required placeholder="例如：星野集團 界 秋保" />
+            </div>
+            <div>
+              <label class="form-label">夫妻滿意度</label>
+              <select id="hotel-rating" class="form-input">
+                <option value="5">★★★★★ (5分 超推)</option>
+                <option value="4">★★★★☆ (4分 很棒)</option>
+                <option value="3">★★★☆☆ (3分 普通)</option>
+                <option value="2">★★☆☆☆ (2分 略雷)</option>
+                <option value="1">★☆☆☆☆ (1分 不推)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="form-label">入住日期</label>
+              <input type="date" id="hotel-date" class="form-input" />
+            </div>
+            <div>
+              <label class="form-label">每晚價位 *</label>
+              <input type="text" id="hotel-price" class="form-input" required placeholder="例如：NT$ 12,500 / ¥48,000" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">預訂房型 / 餐食方案</label>
+            <input type="text" id="hotel-room" class="form-input" placeholder="例如：溪流和室（一泊二食）" />
+          </div>
+
+          <div class="parking-box">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:0.6rem; font-size:0.92rem;">🚗 停車與交通資訊</div>
+            <div class="form-grid" style="margin-bottom:0.6rem;">
+              <div>
+                <label class="form-label" style="font-size:0.8rem;">停車類型</label>
+                <select id="hotel-parking-type" class="form-input">
+                  <option value="免費平面停車場">免費平面停車場</option>
+                  <option value="免費機械/立體車位">免費機械 / 立體車位</option>
+                  <option value="飯店付費停車場">飯店付費停車場</option>
+                  <option value="特約停車場（有補助）">特約停車場（有補助）</option>
+                  <option value="無停車場（需停周邊）">無停車場（需停周邊）</option>
+                  <option value="搭乘大眾運輸（未開車）">搭乘大眾運輸（未開車）</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size:0.8rem;">停車費率 / 充電樁備註</label>
+                <input type="text" id="hotel-parking-note" class="form-input" placeholder="例如：免費、每晚 ¥1,000、B1 有慢充樁" />
+              </div>
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.8rem;">詳細地址或 Google 地圖連結（選填）</label>
+              <input type="text" id="hotel-address" class="form-input" placeholder="輸入地址（未填寫時會自動用飯店名稱開啟 Google 地圖）" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">📸 房間與飯店照片（可多選，將自動上傳至 Google 雲端硬碟）</label>
+            <input type="file" id="hotel-photos" accept="image/*" multiple class="form-input" onchange="handlePhotoUpload(event)" />
+            <div id="photo-preview-list" class="photo-preview-grid"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">✍️ 傻夫妻的真實住宿筆記</label>
+            <textarea id="hotel-notes" rows="3" class="form-input" placeholder="寫下房間舒適度、早餐好不好吃、溫泉或周邊景點推薦..."></textarea>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem;">
+            <button type="button" class="btn btn-sm" style="padding:0.6rem 1.2rem; font-size:0.9rem;" onclick="closeFormModal()">取消</button>
+            <button type="submit" id="btn-save-hotel" class="btn btn-primary" style="padding:0.6rem 1.5rem;">☁️ 儲存並同步雲端</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Detail View -->
+  <div id="detail-modal" class="modal-backdrop">
+    <div class="modal-box" id="detail-content"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 【重要設定區】部署好 Google Apps Script 後，請將您的 Web App URL 貼在下方引號內
+    // 貼上後重新上傳 index.html，任何親友打開網址就會自動載入你們的雲端資料！
+    // =========================================================================
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxmrJ_kKpJufMgHDUwsv-Qjq2tTqjmPHWZv_oXGzvdFPILE4cLxxGpCbr_ylY328hF3ZQ/exec";
+
+    const COUNTRY_FLAGS = {
+      '日本': '🇯🇵', '台灣': '🇹🇼', '韓國': '🇰🇷', '泰國': '🇹🇭',
+      '越南': '🇻🇳', '新加坡': '🇸🇬', '美國': '🇺🇸', '法國': '🇫🇷'
+    };
+
+    const DEMO_HOTELS = [
+      {
+        id: 'demo-1',
+        country: '日本',
+        region: '宮城縣・秋保溫泉',
+        name: '星野集團 界 秋保（預覽範例）',
+        rating: 5,
+        date: '2027-02-11',
+        price: '¥68,000 / 晚（一泊二食）',
+        room: '溪流和室（附設沙發區）',
+        parkingType: '免費平面停車場',
+        parkingNote: '飯店門口即有專屬平面車位，冬季有工作人員協助除雪',
+        address: '宮城県仙台市太白区秋保町湯元平倉1番地',
+        notes: '目前尚未連結 Google 雲端網址，此為預覽範例資料。請點右上角「⚙️ 雲端設定」貼上您的 Apps Script 網址即可啟用同步！',
+        photos: []
+      },
+      {
+        id: 'demo-2',
+        country: '台灣',
+        region: '台南市・中西區',
+        name: '台南晶英酒店（預覽範例）',
+        rating: 5,
+        date: '2026-11-15',
+        price: 'NT$ 6,800 / 晚',
+        room: '海東家庭客房（兩中床）',
+        parkingType: '免費平面停車場',
+        parkingNote: '地下室平面車位充足，B2 設有電動車充電樁',
+        address: '台南市中西區和意路1號',
+        notes: '地點無敵，走路就能逛小西門與國華街美食。府城風味早餐有現沖牛肉湯與鹹豆漿！',
+        photos: []
+      }
+    ];
+
+    let hotels = [];
+    let selectedCountry = '全部';
+    let currentPhotos = []; // 可包含既有網址 (https://...) 或新上傳的 base64 (data:image/...)
+    let adminPassword = sessionStorage.getItem('silly_couple_admin_pwd') || '';
+
+    function getGasUrl() {
+      return localStorage.getItem('silly_couple_gas_url') || DEFAULT_GAS_URL;
+    }
+
+    function updateAuthUI() {
+      const btnAuth = document.getElementById('btn-auth-toggle');
+      const btnAdd = document.getElementById('btn-add-hotel');
+      if (adminPassword) {
+        btnAuth.textContent = '🔓 已解鎖（點擊登出）';
+        btnAuth.className = 'btn btn-unlocked';
+        btnAdd.style.display = 'inline-flex';
+      } else {
+        btnAuth.textContent = '🔒 夫妻解鎖編輯';
+        btnAuth.className = 'btn btn-glass';
+        btnAdd.style.display = 'none';
+      }
+      renderCards();
+    }
+
+    async function init() {
+      updateAuthUI();
+      await fetchHotelsFromCloud();
+    }
+
+    function fixDrivePhotoUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      if (url.startsWith('data:image/')) return url;
+      const match = url.match(/(?:id=|\/d\/|google\.com)([a-zA-Z0-9_-]{25,})/);
+      if (match && match[1]) {
+        const domain = "drive" + ".google.com";
+        return "https://" + domain + "/thumbnail?id=" + match[1] + "&sz=w1200";
+      }
+      return url;
+    }
+
+    async function fetchHotelsFromCloud() {
+      const loader = document.getElementById('loading-box') || document.getElementById('loading-bar');
+      if (loader) loader.style.display = 'block';
+      const gasUrl = getGasUrl();
+
+      if (!gasUrl) {
+        hotels = [...DEMO_HOTELS];
+        if (loader) loader.style.display = 'none';
+        renderCountryTabs();
+        renderCards();
+        return;
+      }
+
+      try {
+        const res = await fetch(gasUrl);
+        const json = await res.json();
+        if (json.status === 'success' && Array.isArray(json.data)) {
+          hotels = json.data.map(item => ({
+            ...item,
+            photos: Array.isArray(item.photos) ? item.photos.map(fixDrivePhotoUrl) : []
+          }));
+          if (hotels.length === 0) {
+            hotels = [...DEMO_HOTELS];
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        alert('讀取雲端資料失敗，請檢查「雲端設定」中的 Apps Script 網址是否正確。');
+      } finally {
+        if (loader) loader.style.display = 'none';
+        renderCountryTabs();
+        renderCards();
+      }
+    }
+
+    function handleAuthClick() {
+      if (adminPassword) {
+        if (confirm('確定要鎖定並登出夫妻編輯模式嗎？')) {
+          adminPassword = '';
+          sessionStorage.removeItem('silly_couple_admin_pwd');
+          updateAuthUI();
+        }
+      } else {
+        if (!getGasUrl()) {
+          alert('請先點擊右上角「⚙️ 雲端設定」貼上您的 Google Apps Script 網址，才能驗證密碼喔！');
+          openConfigModal();
+          return;
+        }
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('auth-modal').classList.add('open');
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.remove('open');
+    }
+
+    async function verifyPassword(event) {
+      event.preventDefault();
+      const pwd = document.getElementById('admin-password-input').value.trim();
+      const btn = document.getElementById('btn-verify-submit');
+      const gasUrl = getGasUrl();
+
+      btn.disabled = true;
+      btn.textContent = '驗證中...';
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verify', password: pwd })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          adminPassword = pwd;
+          sessionStorage.setItem('silly_couple_admin_pwd', pwd);
+          closeAuthModal();
+          updateAuthUI();
+          alert('驗證成功！已開啟夫妻專屬編輯模式。');
+        } else {
+          alert('密碼錯誤，請重新確認！');
+        }
+      } catch (err) {
+        alert('連線驗證失敗，請確認雲端網址設定是否正確。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '驗證解鎖';
+      }
+    }
+
+    function openConfigModal() {
+      document.getElementById('gas-url-input').value = getGasUrl();
+      document.getElementById('config-modal').classList.add('open');
+    }
+
+    function closeConfigModal() {
+      document.getElementById('config-modal').classList.remove('open');
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById('gas-url-input').value.trim();
+      if (url && !url.startsWith('https://script.google.com/')) {
+        alert('網址格式似乎不正確，應該是以 https://script.google.com/ 開頭、/exec 結尾喔！');
+        return;
+      }
+      if (url) {
+        localStorage.setItem('silly_couple_gas_url', url);
+      } else {
+        localStorage.removeItem('silly_couple_gas_url');
+      }
+      closeConfigModal();
+      fetchHotelsFromCloud();
+    }
+
+    function resetGasUrl() {
+      localStorage.removeItem('silly_couple_gas_url');
+      document.getElementById('gas-url-input').value = DEFAULT_GAS_URL;
+      closeConfigModal();
+      fetchHotelsFromCloud();
+    }
+
+    function renderCountryTabs() {
+      const container = document.getElementById('country-tabs');
+      const counts = { '全部': hotels.length };
+      hotels.forEach(h => {
+        counts[h.country] = (counts[h.country] || 0) + 1;
+      });
+
+      const countries = ['全部', ...Object.keys(counts).filter(c => c !== '全部')];
+      if (!countries.includes(selectedCountry)) selectedCountry = '全部';
+
+      container.innerHTML = countries.map(country => {
+        const isActive = selectedCountry === country;
+        const flag = country === '全部' ? '🌏' : (COUNTRY_FLAGS[country] || '📍');
+        return `<button class="tab-btn ${isActive ? 'active' : ''}" onclick="selectCountry('${country}')">${flag} ${country} (${counts[country]})</button>`;
+      }).join('');
+
+      document.getElementById('total-count-badge').textContent = `已收藏 ${hotels.length} 間住宿`;
+    }
+
+    function selectCountry(country) {
+      selectedCountry = country;
+      renderCountryTabs();
+      renderCards();
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      const emptyState = document.getElementById('empty-state');
+      const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+      const parkingFilter = document.getElementById('filter-parking').value;
+
+      const filtered = hotels.filter(h => {
+        const matchCountry = selectedCountry === '全部' || h.country === selectedCountry;
+        const matchKeyword = !keyword ||
+          (h.name && h.name.toLowerCase().includes(keyword)) ||
+          (h.region && h.region.toLowerCase().includes(keyword)) ||
+          (h.parkingNote && h.parkingNote.toLowerCase().includes(keyword)) ||
+          (h.notes && h.notes.toLowerCase().includes(keyword));
+
+        let matchParking = true;
+        if (parkingFilter === 'free') {
+          matchParking = h.parkingType && h.parkingType.includes('免費');
+        } else if (parkingFilter === 'ev') {
+          matchParking = (h.parkingNote && (h.parkingNote.includes('充電') || h.parkingNote.toLowerCase().includes('ev')));
+        }
+        return matchCountry && matchKeyword && matchParking;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      const isAdmin = Boolean(adminPassword);
+
+      grid.innerHTML = filtered.map(h => {
+        const hasPhoto = h.photos && h.photos.length > 0;
+        const photoCount = hasPhoto ? h.photos.length : 0;
+        const stars = '★'.repeat(h.rating || 5) + '☆'.repeat(5 - (h.rating || 5));
+        const flag = COUNTRY_FLAGS[h.country] || '📍';
+        const isFreeParking = h.parkingType && h.parkingType.includes('免費');
+
+        const coverHtml = hasPhoto
+          ? `<img src="${h.photos[0]}" alt="${h.name}" loading="lazy" />`
+          : `<div class="cover-placeholder"><span style="font-size:2.2rem;">🏨</span><span>尚無房間照片</span></div>`;
+
+        const adminBtns = isAdmin
+          ? `<div class="action-links">
+               <button class="btn-sm" onclick="editHotel('${h.id}')">編輯</button>
+               <button class="btn-sm btn-del" onclick="deleteHotel('${h.id}')">刪除</button>
+             </div>`
+          : `<span style="font-size:0.75rem; color:var(--text-muted);">👀 親友瀏覽</span>`;
+
+        return `
+          <article class="card">
+            <div class="card-cover" onclick="openDetailModal('${h.id}')">
+              ${coverHtml}
+              <div class="cover-tag">${flag} ${h.country} • ${h.region}</div>
+              ${photoCount > 1 ? `<div class="photo-badge">📷 ${photoCount} 張照片</div>` : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h3 class="card-title" onclick="openDetailModal('${h.id}')">${h.name}</h3>
+                <span class="stars">${stars}</span>
+              </div>
+              <div class="meta-line">
+                📅 ${h.date || '未填寫日期'} ${h.room ? `• 🛏️ ${h.room}` : ''}
+              </div>
+              <div class="info-boxes">
+                <div>
+                  <div class="info-label">參考價位</div>
+                  <div class="info-val">${h.price}</div>
+                </div>
+                <div>
+                  <div class="info-label">停車資訊</div>
+                  <span class="parking-pill ${isFreeParking ? 'parking-free' : 'parking-paid'}">🚗 ${h.parkingType}</span>
+                </div>
+              </div>
+              <p class="card-notes">${h.notes || '點擊查看詳細停車備註與房間照片...'}</p>
+              <div class="card-footer">
+                <button class="link-detail" onclick="openDetailModal('${h.id}')">查看詳情與照片 →</button>
+                ${adminBtns}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openFormModal(hotelToEdit = null) {
+      if (!adminPassword) {
+        alert('請先解鎖夫妻編輯模式！');
+        return;
+      }
+      document.getElementById('hotel-form').reset();
+      document.getElementById('custom-country-input').style.display = 'none';
+      currentPhotos = [];
+
+      if (hotelToEdit) {
+        document.getElementById('form-modal-title').textContent = '編輯住宿紀錄';
+        document.getElementById('hotel-id').value = hotelToEdit.id;
+
+        const countrySelect = document.getElementById('hotel-country');
+        const optionExists = Array.from(countrySelect.options).some(o => o.value === hotelToEdit.country);
+        if (optionExists) {
+          countrySelect.value = hotelToEdit.country;
+        } else {
+          countrySelect.value = '其他';
+          const customInput = document.getElementById('custom-country-input');
+          customInput.style.display = 'block';
+          customInput.value = hotelToEdit.country;
+        }
+
+        document.getElementById('hotel-region').value = hotelToEdit.region;
+        document.getElementById('hotel-name').value = hotelToEdit.name;
+        document.getElementById('hotel-rating').value = hotelToEdit.rating || 5;
+        document.getElementById('hotel-date').value = hotelToEdit.date || '';
+        document.getElementById('hotel-price').value = hotelToEdit.price;
+        document.getElementById('hotel-room').value = hotelToEdit.room || '';
+        document.getElementById('hotel-parking-type').value = hotelToEdit.parkingType;
+        document.getElementById('hotel-parking-note').value = hotelToEdit.parkingNote || '';
+        document.getElementById('hotel-address').value = hotelToEdit.address || '';
+        document.getElementById('hotel-notes').value = hotelToEdit.notes || '';
+        currentPhotos = [...(hotelToEdit.photos || [])];
+      } else {
+        document.getElementById('form-modal-title').textContent = '新增住宿紀錄';
+        document.getElementById('hotel-id').value = '';
+        if (selectedCountry !== '全部') {
+          const countrySelect = document.getElementById('hotel-country');
+          if (Array.from(countrySelect.options).some(o => o.value === selectedCountry)) {
+            countrySelect.value = selectedCountry;
+          }
+        }
+      }
+
+      renderPhotoPreviews();
+      document.getElementById('form-modal').classList.add('open');
+    }
+
+    function closeFormModal() {
+      document.getElementById('form-modal').classList.remove('open');
+    }
+
+    function toggleCustomCountry() {
+      const val = document.getElementById('hotel-country').value;
+      const customInput = document.getElementById('custom-country-input');
+      if (val === '其他') {
+        customInput.style.display = 'block';
+        customInput.required = true;
+      } else {
+        customInput.style.display = 'none';
+        customInput.required = false;
+      }
+    }
+
+    async function handlePhotoUpload(event) {
+      const files = Array.from(event.target.files);
+      for (const file of files) {
+        const compressedBase64 = await compressImage(file, 1200, 0.8);
+        currentPhotos.push(compressedBase64);
+      }
+      renderPhotoPreviews();
+      event.target.value = '';
+    }
+
+    function compressImage(file, maxWidth, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotoPreviews() {
+      const list = document.getElementById('photo-preview-list');
+      list.innerHTML = currentPhotos.map((src, idx) => `
+        <div class="preview-item">
+          <img src="${src}" />
+          ${idx === 0 ? '<span class="cover-label">封面</span>' : ''}
+          <button type="button" class="remove-photo-btn" onclick="removePhoto(${idx})">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function removePhoto(idx) {
+      currentPhotos.splice(idx, 1);
+      renderPhotoPreviews();
+    }
+
+    async function saveHotel(event) {
+      event.preventDefault();
+      const gasUrl = getGasUrl();
+      if (!gasUrl) {
+        alert('請先設定 Google 雲端網址！');
+        return;
+      }
+
+      const btn = document.getElementById('btn-save-hotel');
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在上傳照片並同步雲端...';
+
+      const id = document.getElementById('hotel-id').value;
+      let country = document.getElementById('hotel-country').value;
+      if (country === '其他') {
+        country = document.getElementById('custom-country-input').value.trim() || '其他';
+      }
+
+      const hotelData = {
+        id: id || 'hotel-' + Date.now(),
+        country,
+        region: document.getElementById('hotel-region').value.trim(),
+        name: document.getElementById('hotel-name').value.trim(),
+        rating: parseInt(document.getElementById('hotel-rating').value, 10),
+        date: document.getElementById('hotel-date').value,
+        price: document.getElementById('hotel-price').value.trim(),
+        room: document.getElementById('hotel-room').value.trim(),
+        parkingType: document.getElementById('hotel-parking-type').value,
+        parkingNote: document.getElementById('hotel-parking-note').value.trim(),
+        address: document.getElementById('hotel-address').value.trim(),
+        notes: document.getElementById('hotel-notes').value.trim(),
+        photos: currentPhotos
+      };
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save',
+            password: adminPassword,
+            hotel: hotelData
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          closeFormModal();
+          await fetchHotelsFromCloud();
+        } else {
+          alert('儲存失敗：' + (result.message || '密碼錯誤或雲端異常'));
+        }
+      } catch (err) {
+        alert('上傳過程發生錯誤，請確認網路連線或減少單次上傳的照片數量。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '☁️ 儲存並同步雲端';
+      }
+    }
+
+    function editHotel(id) {
+      const target = hotels.find(h => h.id === id);
+      if (target) openFormModal(target);
+    }
+
+    async function deleteHotel(id) {
+      if (!confirm('確定要從雲端永久刪除這筆住宿紀錄嗎？')) return;
+      const gasUrl = getGasUrl();
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete',
+            password: adminPassword,
+            id: id
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          await fetchHotelsFromCloud();
+        } else {
+          alert('刪除失敗：' + (result.message || '權限不足'));
+        }
+      } catch (err) {
+        alert('刪除請求失敗，請稍後再試。');
+      }
+    }
+
+    let currentDetailPhotos = [];
+    let currentPhotoIndex = 0;
+
+    function openDetailModal(id) {
+      const h = hotels.find(item => item.id === id);
+      if (!h) return;
+
+      currentDetailPhotos = (h.photos && h.photos.length > 0) ? h.photos : [];
+      currentPhotoIndex = 0;
+
+      const flag = COUNTRY_FLAGS[h.country] || '📍';
+      const stars = '★'.repeat(h.rating || 5) + '☆'.repeat(5 - (h.rating || 5));
+      const mapUrl = (h.address && h.address.startsWith('http'))
+        ? h.address
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + ' ' + (h.address || h.region))}`;
+
+      const galleryHtml = currentDetailPhotos.length > 0
+        ? `
+          <div class="detail-gallery">
+            <img id="detail-main-img" src="${currentDetailPhotos[0]}" />
+            <button class="close-btn" style="position:absolute; top:12px; right:14px; background:rgba(0,0,0,0.6); color:#FFF; width:34px; height:34px; border-radius:50%;" onclick="closeDetailModal()">&times;</button>
+            ${currentDetailPhotos.length > 1 ? `
+              <button class="nav-arrow nav-prev" onclick="changeDetailPhoto(-1)">‹</button>
+              <button class="nav-arrow nav-next" onclick="changeDetailPhoto(1)">›</button>
+              <div id="detail-photo-counter" class="photo-badge">1 / ${currentDetailPhotos.length}</div>
+            ` : ''}
+          </div>
+        `
+        : `
+          <div class="modal-header">
+            <span class="modal-title">${flag} ${h.country} • ${h.region}</span>
+            <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+          </div>
+        `;
+
+      document.getElementById('detail-content').innerHTML = `
+        ${galleryHtml}
+        <div class="detail-content">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.8rem;">
+            <div>
+              <div style="font-size:0.85rem; color:var(--text-muted);">${flag} ${h.country} • ${h.region}</div>
+              <h2 style="font-size:1.5rem; color:var(--primary); margin-top:0.2rem;">${h.name}</h2>
+              <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.25rem;">
+                入住日期：${h.date || '未填寫'} ｜ 房型：${h.room || '未填寫'}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="stars" style="font-size:1.1rem;">${stars}</div>
+              <div style="font-size:1.15rem; font-weight:700; color:var(--accent); margin-top:0.2rem;">${h.price}</div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:0.3rem;">🚗 停車方式與說明</div>
+            <div style="font-weight:600;">${h.parkingType}</div>
+            <div style="font-size:0.9rem; color:#5A5046; margin-top:0.2rem;">${h.parkingNote || '無額外備註'}</div>
+          </div>
+
+          <div class="detail-section">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:0.3rem;">📍 飯店位置與導航</div>
+            <div style="font-size:0.9rem; color:#5A5046;">${h.address || h.region}</div>
+            <a href="${mapUrl}" target="_blank" rel="noopener" class="map-btn">開啟 Google 地圖導航 ↗</a>
+          </div>
+
+          <div class="detail-section">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:0.3rem;">✍️ 夫妻住宿心得</div>
+            <p style="font-size:0.95rem; white-space:pre-line; color:var(--text-main);">${h.notes || '尚未填寫住宿心得。'}</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function changeDetailPhoto(step) {
+      currentPhotoIndex = (currentPhotoIndex + step + currentDetailPhotos.length) % currentDetailPhotos.length;
+      document.getElementById('detail-main-img').src = currentDetailPhotos[currentPhotoIndex];
+      const counter = document.getElementById('detail-photo-counter');
+      if (counter) counter.textContent = `${currentPhotoIndex + 1} / ${currentDetailPhotos.length}`;
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.remove('open');
+    }
+
+    init();
+  </script>
+</body>
+</html>
