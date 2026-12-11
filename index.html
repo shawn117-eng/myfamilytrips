@@ -625,7 +625,7 @@
     <div class="container filter-inner">
       <div id="country-tabs" class="country-tabs"></div>
       <div class="search-group">
-        <input type="text" id="search-input" class="input-ctrl" oninput="" placeholder="搜尋飯店名、城市或..." />
+        <input type="text" id="search-input" class="input-ctrl" oninput="renderCards()" placeholder="搜尋飯店名、城市或..." />
       </div>
     </div>
   </div>
@@ -876,7 +876,7 @@
         btnAuth.className = 'btn btn-glass';
         btnAdd.style.display = 'none';
       }
-      ;
+      renderCards();
     }
 
     async function init() {
@@ -904,7 +904,7 @@
         hotels = [...DEMO_HOTELS];
         if (loader) loader.style.display = 'none';
         renderCountryTabs();
-        ;
+        renderCards();
         return;
       }
 
@@ -926,7 +926,7 @@
       } finally {
         if (loader) loader.style.display = 'none';
         renderCountryTabs();
-        ;
+        renderCards();
       }
     }
 
@@ -1038,7 +1038,7 @@
     function selectCountry(country) {
       selectedCountry = country;
       renderCountryTabs();
-      ;
+      renderCards();
     }
 
     function formatCleanDate(dateStr) {
@@ -1156,7 +1156,7 @@
         document.getElementById('hotel-region').value = hotelToEdit.region;
         document.getElementById('hotel-name').value = hotelToEdit.name;
         document.getElementById('hotel-rating').value = hotelToEdit.rating || 5;
-        document.getElementById('hotel-date').value = formatCleanDate(hotelToEdit.date) || '';
+        document.getElementById('hotel-date').value = hotelToEdit.date || '';
         document.getElementById('hotel-price').value = hotelToEdit.price;
         document.getElementById('hotel-room').value = hotelToEdit.room || '';
         document.getElementById('hotel-parking-type').value = hotelToEdit.parkingType;
