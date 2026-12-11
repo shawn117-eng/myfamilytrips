@@ -1522,9 +1522,9 @@
 
       if (!footprintMap) {
         footprintMap = L.map('footprint-map').setView([36.2, 138.2], 5);
-        const tileHost = "basemaps" + ".cartocdn.com";
-        L.tileLayer("https://{s}." + tileHost + "/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
+        const osmTile = "tile." + "openstreetmap.org";
+        L.tileLayer("https://{s}." + osmTile + "/{z}/{x}/{y}.png", {
+          attribution: '&copy; OpenStreetMap contributors',
           maxZoom: 18
         }).addTo(footprintMap);
         mapLayerGroup = L.layerGroup().addTo(footprintMap);
