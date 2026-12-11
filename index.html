@@ -1041,6 +1041,16 @@
       renderCards();
     }
 
+    function formatCleanDate(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return String(dateStr).split(' ')[0];
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    
     function renderCards() {
       const grid = document.getElementById('cards-grid');
       const emptyState = document.getElementById('empty-state');
@@ -1096,7 +1106,7 @@
                 <span class="stars">${stars}</span>
               </div>
               <div class="meta-line">
-                📅 ${h.date || '未填寫日期'} ${h.room ? `• 🛏️ ${h.room}` : ''}
+                📅 ${formatCleanDate(h.date) || '未填寫日期'} ${h.room ? `• 🛏️ ${h.room}` : ''}
               </div>
               <div class="info-boxes">
                 <div>
@@ -1367,7 +1377,7 @@
               <div style="font-size:0.85rem; color:var(--text-muted);">${flag} ${h.country} • ${h.region}</div>
               <h2 style="font-size:1.5rem; color:var(--primary); margin-top:0.2rem;">${h.name}</h2>
               <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.25rem;">
-                入住日期：${h.date || '未填寫'} ｜ 房型：${h.room || '未填寫'}
+                入住日期：${formatCleanDate(h.date) || '未填寫'} ｜ 房型：${h.room || '未填寫'}
               </div>
             </div>
             <div style="text-align:right;">
