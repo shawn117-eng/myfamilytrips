@@ -627,6 +627,8 @@
       <div class="search-group">
         <select id="sort-order" class="input-ctrl" onchange="renderCards()">
           <option value="default">排序：預設順序</option>
+          <option value="date-desc">📅 入住日期：最新到最舊</option>
+          <option value="date-asc">📅 入住日期：最舊到最新</option>
           <option value="rating-desc">⭐ 評價：最高到最低 (5★→1★)</option>
           <option value="rating-asc">⭐ 評價：最低到最高 (1★→5★)</option>
         </select>
@@ -1072,7 +1074,19 @@
       });
 
       const sortOrder = document.getElementById('sort-order') ? document.getElementById('sort-order').value : 'default';
-      if (sortOrder === 'rating-desc') {
+      if (sortOrder === 'date-desc') {
+        filtered.sort((a, b) => {
+          const timeA = a.date ? new Date(a.date).getTime() : 0;
+          const timeB = b.date ? new Date(b.date).getTime() : 0;
+          return (isNaN(timeB) ? 0 : timeB) - (isNaN(timeA) ? 0 : timeA);
+        });
+      } else if (sortOrder === 'date-asc') {
+        filtered.sort((a, b) => {
+          const timeA = a.date ? new Date(a.date).getTime() : Infinity;
+          const timeB = b.date ? new Date(b.date).getTime() : Infinity;
+          return (isNaN(timeA) ? Infinity : timeA) - (isNaN(timeB) ? Infinity : timeB);
+        });
+      } else if (sortOrder === 'rating-desc') {
         filtered.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
       } else if (sortOrder === 'rating-asc') {
         filtered.sort((a, b) => (Number(a.rating) || 0) - (Number(b.rating) || 0));
