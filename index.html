@@ -1465,6 +1465,144 @@
     }
 
     init();
+    
+    // =========================================================================
+    // 【互動足跡地圖功能】自動將住宿紀錄轉為 GPS 紅點與連線
+    // =========================================================================
+    let footprintMap = null;
+    let mapLayerGroup = null;
+
+    function openMapModal() {
+      const modal = document.getElementById('map-modal');
+      modal.style.display = 'flex';
+      setTimeout(() => {
+        initAndRenderFootprintMap();
+      }, 100);
+    }
+
+    function closeMapModal() {
+      document.getElementById('map-modal').style.display = 'none';
+    }
+
+    async function geocodeHotelLocation(hotel) {
+      const cacheKey = 'geo_cache_' + hotel.id + '_' + (hotel.address || hotel.name);
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        try { return JSON.parse(cached); } catch (e) {}
+      }
+
+      const cleanRegion = (hotel.region || '').replace('/', ' ');
+      const queries = [];
+      if (hotel.address && hotel.address.trim()) queries.push(hotel.address.trim());
+      queries.push(`${hotel.name} ${cleanRegion} ${hotel.country}`);
+      queries.push(`${cleanRegion} ${hotel.country}`);
+
+      const geoHost = "nominatim" + ".openstreetmap.org";
+
+      for (const q of queries) {
+        try {
+          const url = "https://" + geoHost + "/search?format=json&limit=1&q=" + encodeURIComponent(q);
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.length > 0) {
+            const coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+            localStorage.setItem(cacheKey, JSON.stringify(coords));
+            return coords;
+          }
+        } catch (err) {
+          console.warn('定位搜尋略過:', q);
+        }
+        await new Promise(r => setTimeout(r, 600));
+      }
+      return null;
+    }
+
+    async function initAndRenderFootprintMap() {
+      const statusEl = document.getElementById('map-status-text');
+
+      if (!footprintMap) {
+        footprintMap = L.map('footprint-map').setView([36.2, 138.2], 5);
+        const tileHost = "basemaps" + ".cartocdn.com";
+        L.tileLayer("https://{s}." + tileHost + "/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 18
+        }).addTo(footprintMap);
+        mapLayerGroup = L.layerGroup().addTo(footprintMap);
+      } else {
+        footprintMap.invalidateSize();
+        mapLayerGroup.clearLayers();
+      }
+
+      const redPinIcon = L.divIcon({
+        className: 'custom-gps-pin',
+        html: `<div style="position:relative; width:24px; height:24px;">
+                 <div style="width:20px; height:20px; background:#D93025; border:2.5px solid #FFF; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 5px rgba(0,0,0,0.4);"></div>
+                 <div style="position:absolute; top:6px; left:6px; width:8px; height:8px; background:#FFF; border-radius:50%;"></div>
+               </div>`,
+        iconSize: new Array(24, 24),
+        iconAnchor: new Array(12, 24),
+        popupAnchor: new Array(0, -24)
+      });
+
+      const sortedHotels = [...hotels].sort((a, b) => {
+        const tA = a.date ? new Date(a.date).getTime() : 0;
+        const tB = b.date ? new Date(b.date).getTime() : 0;
+        return tA - tB;
+      });
+
+      const bounds = [];
+      const routePoints = [];
+      let locatedCount = 0;
+
+      for (let i = 0; i < sortedHotels.length; i++) {
+        const h = sortedHotels[i];
+        statusEl.textContent = `正在定位 (${i + 1}/${sortedHotels.length})：${h.name}...`;
+        const coords = await geocodeHotelLocation(h);
+
+        if (coords) {
+          locatedCount++;
+          const latLng = new Array(coords.lat, coords.lon);
+          bounds.push(latLng);
+          routePoints.push(latLng);
+
+          const thumbHtml = (h.photos && h.photos.length > 0)
+            ? `<img src="${h.photos[0]}" style="width:100%; height:100px; object-fit:cover; border-radius:8px; margin-bottom:6px;" />`
+            : '';
+          const stars = '★'.repeat(h.rating || 5);
+
+          const popupHtml = `
+            <div style="width:210px; font-family:sans-serif; line-height:1.4;">
+              ${thumbHtml}
+              <div style="font-weight:700; color:#5C4938; font-size:0.95rem;">${h.name}</div>
+              <div style="color:#E59819; font-size:0.85rem; margin:2px 0;">${stars} <span style="color:#7D7063;">(${formatCleanDate(h.date) || '無日期'})</span></div>
+              <div style="font-size:0.82rem; color:#3D352E; margin-bottom:6px;">💰 ${h.price}</div>
+              <button onclick="closeMapModal(); openDetailModal('${h.id}');" style="width:100%; background:#E07A5F; color:#FFF; border:none; padding:5px; border-radius:6px; cursor:pointer; font-weight:600;">查看完整紀錄與照片</button>
+            </div>
+          `;
+
+          L.marker(latLng, { icon: redPinIcon })
+            .bindPopup(popupHtml)
+            .addTo(mapLayerGroup);
+        }
+      }
+
+      if (routePoints.length > 1) {
+        L.polyline(routePoints, {
+          color: '#7B61FF',
+          weight: 2.5,
+          opacity: 0.65,
+          dashArray: '6, 6'
+        }).addTo(mapLayerGroup);
+      }
+
+      if (bounds.length > 0) {
+        footprintMap.fitBounds(bounds, { padding: new Array(40, 40) });
+        statusEl.textContent = `已標註 ${locatedCount} 個住宿足跡（點擊紅點可查看詳情）`;
+      } else {
+        statusEl.textContent = `無法自動定位，建議在編輯住宿時填寫完整地址`;
+      }
+    }
+    
   </script>
 </body>
 </html>
