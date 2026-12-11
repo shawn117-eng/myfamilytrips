@@ -625,10 +625,10 @@
     <div class="container filter-inner">
       <div id="country-tabs" class="country-tabs"></div>
       <div class="search-group">
-        <input type="text" id="search-input" class="input-ctrl" oninput="renderCards()" placeholder="搜尋飯店名、城市或停車..." />
+        <input type="text" id="search-input" class="input-ctrl" oninput="renderCards()" placeholder="搜尋飯店名、城市或..." />
         <select id="filter-parking" class="input-ctrl" onchange="renderCards()">
-          <option value="all">所有停車條件</option>
-          <option value="free">免費停車</option>
+          <option value="all">所有條件</option>
+          <option value="free">免費</option>
           <option value="ev">含充電樁</option>
         </select>
       </div>
@@ -765,22 +765,22 @@
           </div>
 
           <div class="parking-box">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:0.6rem; font-size:0.92rem;">🚗 停車與交通資訊</div>
+            <div style="font-weight:700; color:var(--primary); margin-bottom:0.6rem; font-size:0.92rem;">🚗 與交通資訊</div>
             <div class="form-grid" style="margin-bottom:0.6rem;">
               <div>
-                <label class="form-label" style="font-size:0.8rem;">停車類型</label>
+                <label class="form-label" style="font-size:0.8rem;">類型</label>
                 <select id="hotel-parking-type" class="form-input">
-                  <option value="免費平面停車場">免費平面停車場</option>
-                  <option value="免費飯店地下停車場">免費飯店地下停車場</option>
+                  <option value="免費平面場">免費平面場</option>
+                  <option value="免費飯店地下場">免費飯店地下場</option>
                   <option value="免費機械/立體車位">免費機械 / 立體車位</option>
-                  <option value="飯店付費停車場">飯店付費停車場</option>
-                  <option value="特約停車場（有補助）">特約停車場（有補助）</option>
-                  <option value="無停車場（需停周邊）">無停車場（需停周邊）</option>
+                  <option value="飯店付費場">飯店付費場</option>
+                  <option value="特約場（有補助）">特約場（有補助）</option>
+                  <option value="無場（需停周邊）">無場（需停周邊）</option>
                   <option value="搭乘大眾運輸（未開車）">搭乘大眾運輸（未開車）</option>
                 </select>
               </div>
               <div>
-                <label class="form-label" style="font-size:0.8rem;">停車費率 / 充電樁備註</label>
+                <label class="form-label" style="font-size:0.8rem;">停車費率 / 停車場備註</label>
                 <input type="text" id="hotel-parking-note" class="form-input" placeholder="例如：免費、每晚 ¥1,000、B1 有慢充樁" />
               </div>
             </div>
