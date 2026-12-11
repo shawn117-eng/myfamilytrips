@@ -615,7 +615,7 @@
 
       <div class="header-actions">
         <button id="btn-add-hotel" class="btn btn-primary" style="display:none;" onclick="openFormModal()">＋ 新增住宿紀錄</button>
-        <button id="btn-auth-toggle" class="btn btn-glass" onclick="handleAuthClick()">🔒 夫妻解鎖編輯</button>
+        <button id="btn-auth-toggle" class="btn btn-glass" onclick="handleAuthClick()">🔒 登入新增/編輯</button>
         <button class="btn btn-glass" onclick="openConfigModal()" title="設定 Google 雲端網址">⚙️ 雲端設定</button>
       </div>
     </div>
@@ -638,7 +638,7 @@
   <main class="container">
     <div id="loading-box" class="loading-box">
       <div class="spinner"></div>
-      <p id="loading-text">正在從 Google 雲端讀取夫妻住宿紀錄...</p>
+      <p id="loading-text">正在從 Google 雲端讀取住宿紀錄...</p>
     </div>
 
     <div id="cards-grid" class="cards-grid"></div>
@@ -658,7 +658,7 @@
   <div id="auth-modal" class="modal-backdrop">
     <div class="modal-box modal-sm">
       <div class="modal-header">
-        <h2 class="modal-title">🔐 夫妻專屬編輯解鎖</h2>
+        <h2 class="modal-title">🔐 傻夫妻專屬編輯解鎖</h2>
         <button class="close-btn" onclick="closeAuthModal()">&times;</button>
       </div>
       <div class="modal-body">
@@ -737,7 +737,7 @@
               <input type="text" id="hotel-name" class="form-input" required placeholder="例如：星野集團 界 秋保" />
             </div>
             <div>
-              <label class="form-label">夫妻滿意度</label>
+              <label class="form-label">傻夫妻滿意度</label>
               <select id="hotel-rating" class="form-input">
                 <option value="5">★★★★★ (5分 超推)</option>
                 <option value="4">★★★★☆ (4分 很棒)</option>
@@ -876,7 +876,7 @@
         btnAuth.className = 'btn btn-unlocked';
         btnAdd.style.display = 'inline-flex';
       } else {
-        btnAuth.textContent = '🔒 夫妻解鎖編輯';
+        btnAuth.textContent = '🔒 登入新增/編輯';
         btnAuth.className = 'btn btn-glass';
         btnAdd.style.display = 'none';
       }
@@ -936,7 +936,7 @@
 
     function handleAuthClick() {
       if (adminPassword) {
-        if (confirm('確定要鎖定並登出夫妻編輯模式嗎？')) {
+        if (confirm('確定要鎖定並登出編輯模式嗎？')) {
           adminPassword = '';
           sessionStorage.removeItem('silly_couple_admin_pwd');
           updateAuthUI();
@@ -977,7 +977,7 @@
           sessionStorage.setItem('silly_couple_admin_pwd', pwd);
           closeAuthModal();
           updateAuthUI();
-          alert('驗證成功！已開啟夫妻專屬編輯模式。');
+          alert('驗證成功！已開啟編輯模式。');
         } else {
           alert('密碼錯誤，請重新確認！');
         }
@@ -1133,7 +1133,7 @@
 
     function openFormModal(hotelToEdit = null) {
       if (!adminPassword) {
-        alert('請先解鎖夫妻編輯模式！');
+        alert('請先登入進入編輯模式！');
         return;
       }
       document.getElementById('hotel-form').reset();
@@ -1401,7 +1401,7 @@
           </div>
 
           <div class="detail-section">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:0.3rem;">✍️ 夫妻住宿心得</div>
+            <div style="font-weight:700; color:var(--primary); margin-bottom:0.3rem;">✍️ 傻夫妻的住宿心得</div>
             <p style="font-size:0.95rem; white-space:pre-line; color:var(--text-main);">${h.notes || '尚未填寫住宿心得。'}</p>
           </div>
         </div>
