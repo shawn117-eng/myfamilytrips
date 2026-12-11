@@ -1156,7 +1156,7 @@
         document.getElementById('hotel-region').value = hotelToEdit.region;
         document.getElementById('hotel-name').value = hotelToEdit.name;
         document.getElementById('hotel-rating').value = hotelToEdit.rating || 5;
-        document.getElementById('hotel-date').value = hotelToEdit.date || '';
+        document.getElementById('hotel-date').value = formatCleanDate(hotelToEdit.date) || '';
         document.getElementById('hotel-price').value = hotelToEdit.price;
         document.getElementById('hotel-room').value = hotelToEdit.room || '';
         document.getElementById('hotel-parking-type').value = hotelToEdit.parkingType;
