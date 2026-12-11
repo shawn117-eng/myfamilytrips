@@ -626,11 +626,6 @@
       <div id="country-tabs" class="country-tabs"></div>
       <div class="search-group">
         <input type="text" id="search-input" class="input-ctrl" oninput="renderCards()" placeholder="搜尋飯店名、城市或..." />
-        <select id="filter-parking" class="input-ctrl" onchange="renderCards()">
-          <option value="all">輸入地區條件</option>
-          <option value="free">台灣</option>
-          <option value="ev">日本</option>
-        </select>
       </div>
     </div>
   </div>
@@ -1050,8 +1045,6 @@
       const grid = document.getElementById('cards-grid');
       const emptyState = document.getElementById('empty-state');
       const keyword = document.getElementById('search-input').value.trim().toLowerCase();
-      const parkingFilter = document.getElementById('filter-parking').value;
-
       const filtered = hotels.filter(h => {
         const matchCountry = selectedCountry === '全部' || h.country === selectedCountry;
         const matchKeyword = !keyword ||
@@ -1060,13 +1053,7 @@
           (h.parkingNote && h.parkingNote.toLowerCase().includes(keyword)) ||
           (h.notes && h.notes.toLowerCase().includes(keyword));
 
-        let matchParking = true;
-        if (parkingFilter === 'free') {
-          matchParking = h.parkingType && h.parkingType.includes('免費');
-        } else if (parkingFilter === 'ev') {
-          matchParking = (h.parkingNote && (h.parkingNote.includes('充電') || h.parkingNote.toLowerCase().includes('ev')));
-        }
-        return matchCountry && matchKeyword && matchParking;
+        return matchCountry && matchKeyword;
       });
 
       if (filtered.length === 0) {
