@@ -626,11 +626,11 @@
       <div id="country-tabs" class="country-tabs"></div>
       <div class="search-group">
         <select id="sort-order" class="input-ctrl" onchange="renderCards()">
-          <option value="default">排序：預設順序</option>
-          <option value="date-desc">📅 入住日期：最新到最舊</option>
+          <option value="date-desc" selected>📅 入住日期：最新到最舊</option>
           <option value="date-asc">📅 入住日期：最舊到最新</option>
           <option value="rating-desc">⭐ 評價：最高到最低 (5★→1★)</option>
           <option value="rating-asc">⭐ 評價：最低到最高 (1★→5★)</option>
+          <option value="default">排序：試算表原始順序</option>
         </select>
         <input type="text" id="search-input" class="input-ctrl" placeholder="搜尋飯店名、城市或..." oninput="renderCards()" />
       </div>
