@@ -746,6 +746,17 @@
               <input type="text" id="custom-country-input" class="form-input" style="display:none; margin-top:0.5rem;" placeholder="請輸入國家名稱（例如：法國）" />
             </div>
             <div>
+               <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">住宿類型</label>
+               <select id="hotel-category" class="input-ctrl" style="width:100%;">
+                <option value="飯店">🏨 飯店</option>
+                <option value="民宿">🏡 民宿</option>
+                <option value="溫泉旅館">♨️ 溫泉旅館</option>
+                <option value="商務旅館">🏢 商務旅館</option>
+                <option value="背包客棧">🎒 背包客棧</option>
+                <option value="公寓式酒店">🛋️ 公寓式酒店</option>
+               </select>
+            </div>
+            <div>
               <label class="form-label">城市 / 地區 *</label>
               <input type="text" id="hotel-region" class="form-input" required placeholder="例如：宮城仙台、福島會津、台南中西區" />
             </div>
@@ -1211,6 +1222,7 @@
           customInput.value = hotelToEdit.country;
         }
 
+        document.getElementById('hotel-category').value = hotelToEdit.category || '飯店';
         document.getElementById('hotel-region').value = hotelToEdit.region;
         document.getElementById('hotel-name').value = hotelToEdit.name;
         document.getElementById('hotel-rating').value = hotelToEdit.rating || 5;
@@ -1325,6 +1337,7 @@
       const hotelData = {
         id: id || 'hotel-' + Date.now(),
         country,
+        category: document.getElementById('hotel-category').value,
         region: document.getElementById('hotel-region').value.trim(),
         name: document.getElementById('hotel-name').value.trim(),
         rating: parseInt(document.getElementById('hotel-rating').value, 10),
@@ -1432,7 +1445,7 @@
         <div class="detail-content">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.8rem;">
             <div>
-              <div style="font-size:0.85rem; color:var(--text-muted);">${flag} ${h.country} • ${h.region}</div>
+              <div class="cover-tag">${flag} ${h.country} • ${h.region} ${h.category ? `｜${h.category}` : ''}</div>
               <h2 style="font-size:1.5rem; color:var(--primary); margin-top:0.2rem;">${h.name}</h2>
               <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.25rem;">
                 入住日期：${formatCleanDate(h.date) || '未填寫'} ｜ 房型：${h.room || '未填寫'}
