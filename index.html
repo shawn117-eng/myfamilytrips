@@ -822,6 +822,20 @@
     <div class="modal-box" id="detail-content"></div>
   </div>
 
+  <!-- 旅遊足跡地圖彈窗 -->
+  <div id="map-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:999; align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:#FFF; width:100%; max-width:1000px; height:85vh; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 12px 32px rgba(0,0,0,0.25);">
+      <div style="padding:1rem 1.25rem; background:#5C4938; color:#FFF; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="font-size:1.1rem;">🗺️ 我們的住宿足跡地圖</strong>
+          <span id="map-status-text" style="font-size:0.82rem; color:#EAE0D5; margin-left:0.6rem;">準備載入地標...</span>
+        </div>
+        <button onclick="closeMapModal()" style="background:rgba(255,255,255,0.2); border:none; color:#FFF; font-size:1.2rem; width:32px; height:32px; border-radius:8px; cursor:pointer;">✕</button>
+      </div>
+      <div id="footprint-map" style="flex:1; width:100%; background:#EFE8DD;"></div>
+    </div>
+  </div>
+  
   <script>
     // =========================================================================
     // 【重要設定區】部署好 Google Apps Script 後，請將您的 Web App URL 貼在下方引號內
