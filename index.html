@@ -1526,8 +1526,20 @@
       document.getElementById('map-modal').style.display = 'none';
     }
 
+    // 內建城市保底座標庫（確保 16 筆資料 100% 全部顯示，不會因免費 API 限流而消失）
+    const CITY_FALLBACK_COORDS = {
+      '札幌': [43.0618, 141.3545], '薄野': [43.0555, 141.3533], '帶廣': [42.9239, 143.1961],
+      '釧路': [42.9849, 144.3818], '網走': [44.0206, 144.2735], '旭川': [43.7706, 142.3650],
+      '稚內': [45.4156, 141.6731], '大阪': [34.6937, 135.5023], '東成區': [34.6686, 135.5458],
+      '西城區': [34.6492, 135.4988], '浪速區': [34.6525, 135.5063], '神戶': [34.6901, 135.1955],
+      '佐賀': [33.2635, 130.3009], '東京': [35.6762, 139.6503], '京都': [35.0116, 135.7681],
+      '台南': [22.9997, 120.2270], '臺南': [22.9997, 120.2270], '高雄': [22.6273, 120.3014],
+      '金門': [24.4493, 118.3767], '金城': [24.4342, 118.3186], '金寧': [24.4569, 118.3347],
+      '台北': [25.0330, 121.5654], '台中': [24.1477, 120.6736], '花蓮': [23.9872, 121.6016]
+    };
+
     async function geocodeHotelLocation(hotel) {
-      const cacheKey = 'geo_cache_v3_' + hotel.id + '_' + (hotel.address || hotel.foreignName || hotel.name);
+      const cacheKey = 'geo_cache_v4_' + hotel.id + '_' + (hotel.address || hotel.region || hotel.name);
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         try { return JSON.parse(cached); } catch (e) {}
@@ -1535,19 +1547,16 @@
 
       let cleanAddr = (hotel.address || '').trim().replace(/^(〒?\s*\d{3,6}(-\d{2,4})?\s*)/, '').trim();
       const countryName = (hotel.country || '').trim();
-      const cleanRegion = (hotel.region || '').replace(/\//g, ' ').trim();
-      const cleanName = (hotel.name || '').replace(/\(.*?\)|（.*?）/g, '').trim();
-      const foreignName = (hotel.foreignName || '').trim();
+      const regionParts = (hotel.region || '').split('/').map(s => s.trim()).filter(Boolean);
+      // 只取前兩層行政區（例如 "北海道 札幌市"），避免四層太細查不到
+      const mainRegion = regionParts.slice(0, 2).join(' ');
 
       const queries = [];
       if (cleanAddr) {
         queries.push(`${countryName} ${cleanAddr}`);
-        queries.push(cleanAddr);
+      } else if (mainRegion) {
+        queries.push(`${countryName} ${mainRegion}`);
       }
-      if (foreignName && cleanRegion) queries.push(`${countryName} ${cleanRegion} ${foreignName}`);
-      if (foreignName) queries.push(`${countryName} ${foreignName}`);
-      if (cleanName && cleanRegion) queries.push(`${countryName} ${cleanRegion} ${cleanName}`);
-      if (cleanRegion) queries.push(`${countryName} ${cleanRegion}`);
 
       const geoHost = "nominatim" + ".openstreetmap.org";
 
@@ -1558,15 +1567,31 @@
           const res = await fetch(url);
           const data = await res.json();
           if (data && data.length > 0) {
-            const coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+            // 加上極小隨機偏移(約 200 公尺內)，避免同城市多間飯店圖標完全疊在一起
+            const jitterLat = (Math.random() - 0.5) * 0.004;
+            const jitterLon = (Math.random() - 0.5) * 0.004;
+            const coords = { lat: parseFloat(data[0].lat) + jitterLat, lon: parseFloat(data[0].lon) + jitterLon };
             localStorage.setItem(cacheKey, JSON.stringify(coords));
             return coords;
           }
         } catch (err) {
           console.warn('定位搜尋略過:', q);
         }
-        await new Promise(r => setTimeout(r, 500));
+        await new Promise(r => setTimeout(r, 800));
       }
+
+      // 保底機制：若免費 API 限流或找不到，立刻使用內建城市座標並微幅錯開
+      const searchStr = `${hotel.region || ''} ${hotel.address || ''} ${hotel.name || ''}`;
+      for (const [cityKey, baseCoords] of Object.entries(CITY_FALLBACK_COORDS)) {
+        if (searchStr.includes(cityKey)) {
+          const jitterLat = (Math.random() - 0.5) * 0.006;
+          const jitterLon = (Math.random() - 0.5) * 0.006;
+          const fallback = { lat: baseCoords[0] + jitterLat, lon: baseCoords[1] + jitterLon };
+          localStorage.setItem(cacheKey, JSON.stringify(fallback));
+          return fallback;
+        }
+      }
+
       return null;
     }
 
