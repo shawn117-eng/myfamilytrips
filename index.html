@@ -775,6 +775,10 @@
               <input type="text" id="hotel-name" class="form-input" required placeholder="例如：星野集團 界 秋保" />
             </div>
             <div>
+              <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">日文 / 英文原名（選填，有助於地圖精準定位）</label>
+              <input type="text" id="hotel-foreign-name" class="input-ctrl" style="width:100%;" placeholder="例如：リッチモンドホテル帯広駅前" />
+            </div>
+            <div>
               <label class="form-label">傻夫妻滿意度</label>
               <select id="hotel-rating" class="form-input">
                 <option value="5">★★★★★ (5分 超推)</option>
@@ -1232,6 +1236,7 @@
         document.getElementById('hotel-category').value = hotelToEdit.category || '飯店';
         document.getElementById('hotel-region').value = hotelToEdit.region;
         document.getElementById('hotel-name').value = hotelToEdit.name;
+        document.getElementById('hotel-foreign-name').value = hotelToEdit.foreignName || '';
         document.getElementById('hotel-rating').value = hotelToEdit.rating || 5;
         document.getElementById('hotel-date').value = formatCleanDate(hotelToEdit.date) || '';
         document.getElementById('hotel-price').value = hotelToEdit.price;
@@ -1347,6 +1352,7 @@
         category: document.getElementById('hotel-category').value,
         region: document.getElementById('hotel-region').value.trim(),
         name: document.getElementById('hotel-name').value.trim(),
+        foreignName: document.getElementById('hotel-foreign-name').value.trim(),
         rating: parseInt(document.getElementById('hotel-rating').value, 10),
         date: document.getElementById('hotel-date').value,
         price: document.getElementById('hotel-price').value.trim(),
@@ -1454,6 +1460,7 @@
             <div>
               <div style="display:inline-block; background:var(--bg-soft); color:var(--primary); font-size:0.82rem; font-weight:700; padding:0.25rem 0.75rem; border-radius:999px; margin-bottom:0.35rem;">${flag} ${h.country} • ${h.region} ${h.category ? `｜🏨 ${h.category}` : ''}</div>
               <h2 style="font-size:1.5rem; color:var(--primary); margin-top:0.2rem;">${h.name}</h2>
+              ${h.foreignName ? `<div style="font-size:0.92rem; color:var(--text-muted); font-weight:600; margin-top:0.15rem;">${h.foreignName}</div>` : ''}
               <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.25rem;">
                 入住日期：${formatCleanDate(h.date) || '未填寫'} ｜ 房型：${h.room || '未填寫'}
               </div>
