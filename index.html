@@ -1186,6 +1186,7 @@
                 <h3 class="card-title" onclick="openDetailModal('${h.id}')">${h.name}</h3>
                 <span class="stars">${stars}</span>
               </div>
+              ${h.foreignName ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.15rem;">${h.foreignName}</div>` : ''}
               <div class="meta-line">
                 📅 ${formatCleanDate(h.date) || '未填寫日期'} ${h.room ? `• 🛏️ ${h.room}` : ''}
               </div>
