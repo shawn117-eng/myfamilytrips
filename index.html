@@ -598,20 +598,27 @@
       font-size: 0.82rem;
       color: var(--text-muted);
     }
-        /* Leaflet 地圖圖磚與紅色 GPS 圖標強制拼齊樣式 */
+    /* Leaflet 地圖圖磚與紅色 GPS 圖標強制拼齊樣式（含 iPhone WebKit 圖層修復） */
     .leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow,
     .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas,
     .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer {
       position: absolute; left: 0; top: 0;
     }
-    .leaflet-container { overflow: hidden; font-family: inherit; }
-    .leaflet-tile { filter: inherit; visibility: inherit; }
+    .leaflet-container { overflow: hidden; font-family: inherit; background: #EFE8DD; -webkit-tap-highlight-color: transparent; }
+    .leaflet-tile-pane { z-index: 200; }
+    .leaflet-overlay-pane { z-index: 400; pointer-events: none; }
+    .leaflet-shadow-pane { z-index: 500; }
+    .leaflet-marker-pane { z-index: 600; }
+    .leaflet-tooltip-pane { z-index: 650; }
+    .leaflet-popup-pane { z-index: 700; }
+    .leaflet-tile { filter: inherit; visibility: inherit; -webkit-backface-visibility: hidden; }
     .leaflet-tile-container { pointer-events: none; }
+    .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; }
     .leaflet-marker-icon, .leaflet-marker-shadow { display: block; pointer-events: auto; cursor: pointer; }
     .leaflet-popup { position: absolute; text-align: left; margin-bottom: 20px; z-index: 700; }
     .leaflet-popup-content-wrapper { padding: 10px; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
     .leaflet-popup-content { margin: 4px; }
-    .leaflet-popup-close-button { position: absolute; top: 6px; right: 8px; font-size: 18px; color: #7D7063; text-decoration: none; font-weight: bold; }
+    .leaflet-popup-close-button { position: absolute; top: 6px; right: 8px; font-size: 18px; color: #7D7063; text-decoration: none; font-weight: bold; }}
   </style>
 </head>
 <body>
