@@ -1013,10 +1013,10 @@
     }
 
     async function init() {
-      openGuideModal();
-      updateAuthUI();
-      await fetchHotelsFromCloud();
-    }
+      // 第一次打開網站的訪客，自動彈出一次評分說明視窗
+      if (localStorage.getItem('silly_couple_seen_guide') !== 'true') {
+        openGuideModal();
+      }
       updateAuthUI();
       await fetchHotelsFromCloud();
     }
