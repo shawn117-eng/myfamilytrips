@@ -640,7 +640,7 @@
       <div class="header-actions">
         <button id="btn-add-hotel" class="btn btn-primary" style="display:none;" onclick="openFormModal()">＋ 新增住宿</button>
         <button class="btn btn-glass" onclick="openMapModal()">🗺️ 旅遊足跡地圖</button>
-        <button class="btn btn-glass" onclick="toggleGuideBanner()">📖 評分說明</button>
+        <button class="btn btn-glass" onclick="openGuideModal()">📖 評分說明</button>
         <button id="btn-auth-toggle" class="btn btn-glass" onclick="handleAuthClick()">🔒 登入新增/編輯</button>
         <button class="btn btn-glass" onclick="openConfigModal()">⚙️ 雲端設定</button>
       </div>
@@ -664,18 +664,28 @@
   </div>
   --> 
   
-  <!-- 網站與星等評分說明卡（可收合） -->
-  <div id="guide-banner" style="background-color:#FFFDF9; border-bottom:1px solid #E5DCD0; padding:0.9rem 0;">
-    <div class="container" style="position:relative; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.8rem; font-size:0.85rem; color:#5A5046; padding-right:4.5rem;">
-      <button onclick="hideGuideBanner()" style="position:absolute; top:0; right:1rem; background:#EFE8DD; border:1px solid #D5C9B8; color:#5C4938; font-size:0.78rem; font-weight:600; padding:0.25rem 0.6rem; border-radius:6px; cursor:pointer;">✕ 收起</button>
-      <div style="flex:1; min-width:260px;">
-        <strong style="color:#5C4938;">💡 住宿紀錄小提醒：</strong>
-        我們大多使用訂房網站預訂，住宿房價是依照當時入住價格僅供參考，實際價格以當前訂房網為主。
+  <!-- 評分與訂房說明彈跳視窗 -->
+  <div id="guide-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:1000; align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this) closeGuideModal()">
+    <div style="background:#FFF; width:100%; max-width:520px; border-radius:16px; overflow:hidden; box-shadow:0 12px 32px rgba(0,0,0,0.25); animation:fadeIn 0.2s ease;">
+      <div style="padding:1rem 1.25rem; background:#5C4938; color:#FFF; display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:1.05rem;">📖 住宿手札與星等評分說明</strong>
+        <button onclick="closeGuideModal()" style="background:rgba(255,255,255,0.2); border:none; color:#FFF; font-size:1.2rem; width:30px; height:30px; border-radius:8px; cursor:pointer;">✕</button>
       </div>
-      <div style="flex:1.4; min-width:280px; background:#FAF7F2; padding:0.55rem 0.85rem; border-radius:10px; border:1px solid #EFE8DD; line-height:1.55;">
-        <div style="font-weight:700; color:#5C4938; margin-bottom:0.2rem;">⭐ 星星推薦指數標準：</div>
-        <div><strong>4顆星以上：</strong>值得再度回訪。 ｜ <strong>3顆星：</strong>還不差，附近有更好的選擇可不考慮。</div>
-        <div><strong>2顆星：</strong>勉強接受，除非附近都找不到更好的住宿。 ｜ <strong>1顆星：</strong>完全不會想再回訪。</div>
+      <div style="padding:1.35rem; color:#3D352E; font-size:0.92rem; line-height:1.65;">
+        <div style="background:#FAF7F2; padding:0.85rem 1rem; border-radius:10px; border:1px solid #EFE8DD; margin-bottom:1rem;">
+          <div style="font-weight:700; color:#5C4938; margin-bottom:0.25rem;">💡 訂房與價格小提醒</div>
+          <div>我們大多使用訂房網站預訂，住宿房價是依照當時入住價格僅供參考，實際價格以當前訂房網為主。</div>
+        </div>
+        <div style="background:#FFFDF9; padding:0.85rem 1rem; border-radius:10px; border:1px solid #E5DCD0;">
+          <div style="font-weight:700; color:#5C4938; margin-bottom:0.45rem;">⭐ 星星推薦指數標準</div>
+          <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:0.4rem;">
+            <li><strong>★★★★☆（4顆星以上）：</strong>值得再度回訪。</li>
+            <li><strong>★★★☆☆（3顆星）：</strong>還不差，附近有更好的選擇的話可不考慮。</li>
+            <li><strong>★★☆☆☆（2顆星）：</strong>勉強接受，除非附近都找不到更好的住宿。</li>
+            <li><strong>★☆☆☆☆（1顆星）：</strong>完全不會想再回訪。</li>
+          </ul>
+        </div>
+        <button onclick="closeGuideModal()" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:1.15rem; padding:0.7rem;">我知道了，開始瀏覽手札！</button>
       </div>
     </div>
   </div>
@@ -991,24 +1001,24 @@
       }
     }
 
+    function openGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      if (modal) modal.style.display = 'none';
+      localStorage.setItem('silly_couple_seen_guide', 'true');
+    }
+
     async function init() {
-      if (localStorage.getItem('silly_couple_hide_guide') === 'true') {
-        const banner = document.getElementById('guide-banner');
-        if (banner) banner.style.display = 'none';
+      // 第一次打開網站的訪客，自動彈出一次評分說明視窗
+      if (localStorage.getItem('silly_couple_seen_guide') !== 'true') {
+        openGuideModal();
       }
       updateAuthUI();
       await fetchHotelsFromCloud();
-    }
-
-    function fixDrivePhotoUrl(url) {
-      if (!url || typeof url !== 'string') return '';
-      if (url.startsWith('data:image/')) return url;
-      const match = url.match(/(?:id=|\/d\/|google\.com)([a-zA-Z0-9_-]{25,})/);
-      if (match && match[1]) {
-        const domain = "drive" + ".google.com";
-        return "https://" + domain + "/thumbnail?id=" + match[1] + "&sz=w1200";
-      }
-      return url;
     }
 
     async function fetchHotelsFromCloud() {
