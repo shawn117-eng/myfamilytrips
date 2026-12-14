@@ -1021,6 +1021,17 @@
       await fetchHotelsFromCloud();
     }
 
+    function fixDrivePhotoUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      if (url.startsWith('data:image/')) return url;
+      const match = url.match(/(?:id=|\/d\/|google\.com)([a-zA-Z0-9_-]{25,})/);
+      if (match && match[1]) {
+        const domain = "drive" + ".google.com";
+        return "https://" + domain + "/thumbnail?id=" + match[1] + "&sz=w1200";
+      }
+      return url;
+    }
+    
     async function fetchHotelsFromCloud() {
       const loader = document.getElementById('loading-box') || document.getElementById('loading-bar');
       if (loader) loader.style.display = 'block';
