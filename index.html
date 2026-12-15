@@ -1747,7 +1747,31 @@
     }
     
   openGuideModal();  
+
+  function syncFloatingButtons() {
+      const scrolled = window.scrollY > 260;
+      const fabAdd = document.getElementById('fab-add-hotel');
+      const fabTop = document.getElementById('fab-scroll-top');
+      const headerAdd = document.getElementById('btn-add-hotel');
+      const isUnlocked = headerAdd && headerAdd.style.display !== 'none';
+
+      if (fabAdd) fabAdd.style.display = (scrolled && isUnlocked) ? 'inline-flex' : 'none';
+      if (fabTop) fabTop.style.display = scrolled ? 'inline-flex' : 'none';
+      if (fabTop) {
+        fabTop.style.alignItems = 'center';
+        fabTop.style.justifyContent = 'center';
+      }
+  }
+
+  window.addEventListener('scroll', syncFloatingButtons, { passive: true });  
     
   </script>
+  
+  <!-- 右下角懸浮快捷按鈕（新增住宿＋回到頂部） -->
+  <div style="position:fixed; right:20px; bottom:24px; z-index:90; display:flex; flex-direction:column; gap:0.6rem; align-items:flex-end;">
+    <button id="fab-add-hotel" class="btn btn-primary" style="display:none; border-radius:999px; padding:0.75rem 1.2rem; box-shadow:0 6px 18px rgba(224,122,95,0.45);" onclick="openFormModal()">＋ 新增住宿</button>
+    <button id="fab-scroll-top" title="回到頂部" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" style="display:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:rgba(255,255,255,0.95); color:var(--primary); font-size:1.2rem; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(61,53,46,0.18);">↑</button>
+  </div>
+  
 </body>
 </html>
