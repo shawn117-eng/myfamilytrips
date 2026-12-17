@@ -902,6 +902,11 @@
             <textarea id="hotel-notes" rows="3" class="form-input" placeholder="寫下房間舒適度、早餐好不好吃、溫泉或周邊景點推薦..."></textarea>
           </div>
 
+          <div class="form-group">
+            <label class="form-label">🎬 影片連結</label>
+            <input type="url" id="hotel-video-url" class="form-input" placeholder="例：https://www.youtube.com/watch?v=…（沒影片可留空）" />
+          </div>
+
           <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem;">
             <button type="button" class="btn btn-sm" style="padding:0.6rem 1.2rem; font-size:0.9rem;" onclick="closeFormModal()">取消</button>
             <button type="submit" id="btn-save-hotel" class="btn btn-primary" style="padding:0.6rem 1.5rem;">☁️ 儲存並同步雲端</button>
@@ -1253,6 +1258,7 @@
         const stars = '★'.repeat(h.rating || 5) + '☆'.repeat(5 - (h.rating || 5));
         const flag = COUNTRY_FLAGS[h.country] || '📍';
         const isFreeParking = h.parkingType && h.parkingType.includes('免費');
+        const cardVideoUrl = safeVideoUrl(h.videoUrl);
 
         const coverHtml = hasPhoto
           ? `<img src="${h.photos[0]}" alt="${h.name}" loading="lazy" />`
@@ -1294,12 +1300,21 @@
               <p class="card-notes">${h.notes || '點擊查看詳細停車備註與房間照片...'}</p>
               <div class="card-footer">
                 <button class="link-detail" onclick="openDetailModal('${h.id}')">查看詳情與照片 →</button>
+                ${cardVideoUrl ? `<a href="${escapeHtml(cardVideoUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="display:inline-block; background:#FDECEC; color:#C0392B; font-weight:700; font-size:0.82rem; padding:0.3rem 0.7rem; border-radius:999px; text-decoration:none;">▶ 觀看住宿影片</a>` : ''}
                 ${adminBtns}
               </div>
             </div>
           </article>
         `;
       }).join('');
+    }
+
+    function safeVideoUrl(url) {
+      const v = String(url || '').trim();
+      return /^https?:\/\//i.test(v) ? v : '';
+    }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
     function openFormModal(hotelToEdit = null) {
@@ -1338,6 +1353,7 @@
         document.getElementById('hotel-parking-note').value = hotelToEdit.parkingNote || '';
         document.getElementById('hotel-address').value = hotelToEdit.address || '';
         document.getElementById('hotel-notes').value = hotelToEdit.notes || '';
+        document.getElementById('hotel-video-url').value = hotelToEdit.videoUrl || '';
         currentPhotos = [...(hotelToEdit.photos || [])];
       } else {
         document.getElementById('form-modal-title').textContent = '新增住宿紀錄';
@@ -1454,6 +1470,7 @@
         parkingNote: document.getElementById('hotel-parking-note').value.trim(),
         address: document.getElementById('hotel-address').value.trim(),
         notes: document.getElementById('hotel-notes').value.trim(),
+        videoUrl: safeVideoUrl(document.getElementById('hotel-video-url').value),
         photos: currentPhotos
       };
 
@@ -1523,6 +1540,7 @@
 
       const flag = COUNTRY_FLAGS[h.country] || '📍';
       const stars = '★'.repeat(h.rating || 5) + '☆'.repeat(5 - (h.rating || 5));
+      const detailVideoUrl = safeVideoUrl(h.videoUrl);
       const mapUrl = (h.address && h.address.startsWith('http'))
         ? h.address
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + ' ' + (h.address || h.region))}`;
@@ -1580,6 +1598,8 @@
             <div style="font-weight:700; color:var(--primary); margin-bottom:0.3rem;">✍️ 傻夫妻的住宿心得</div>
             <p style="font-size:0.95rem; white-space:pre-line; color:var(--text-main);">${h.notes || '尚未填寫住宿心得。'}</p>
           </div>
+
+          ${detailVideoUrl ? `<div class="detail-section"><a href="${escapeHtml(detailVideoUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#C0392B; color:#FFF; font-weight:700; padding:0.6rem 1.2rem; border-radius:999px; text-decoration:none;">▶ 觀看住宿影片</a></div>` : ''}
         </div>
       `;
 
